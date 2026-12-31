@@ -188,8 +188,8 @@ function draw(t){X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.drawImage(bg,0,0,
   X.globalAlpha=out((e-3.6)/2);names(1-back,t);X.globalAlpha=out((e-6.5)/2)*(1-io((t-OUTRO)/2.5));X.textAlign='center';X.fillStyle=INK;X.font=`800 88px ${DISP}`;X.fillText('Paljon onnea!',W/2,692);X.globalAlpha=1}}
 const DR=[...Array(22)].map(()=>({x:rr(0,W),v:rr(.05,.085),o:R(),w:rr(.4,1),c:['#ff5f9f','#ffd02a','#ffffff','#f5384a','#ff9cc8'][Math.floor(R()*5)]}));
 window.info={TOTAL,CLIP,FPS,starts:L.map(s=>[s.t,s.d,(s.i||[s.k||'-']).join('+')])};
-window.ready=(async()=>{await Promise.all([600,700,800].map(w=>document.fonts.load(w+' 50px Playpen','Käö1ě')));const ks=[...new Set(L.flatMap(s=>s.i||[]))].filter(k=>k!='V');await Promise.all(ks.map(async k=>IM[k]=await load(`img/${k}.jpg`)));
- for(let i=1;i<=NV;i++)V.push(await load(`vid/${String(i).padStart(4,'0')}.jpg`));return ks.length})();
+window.ready=(async()=>{await Promise.all([600,700,800].map(w=>document.fonts.load(w+' 50px Playpen','Käö1ě')));const ks=[...new Set(L.flatMap(s=>s.i||[]))].filter(k=>k!='V');await Promise.all(ks.map(async k=>IM[k]=await load(`img/${k}.webp`)));
+ for(let i=1;i<=NV;i++)V.push(await load(`vid/${String(i).padStart(4,'0')}.webp`));return ks.length})();
 window.frame=(t,q=.94)=>{draw(t);return c.toDataURL('image/jpeg',q)};
 // ---- live playback (skipped when render.py drives the page)
 if(!navigator.webdriver)ready.then(()=>{
