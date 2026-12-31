@@ -188,15 +188,21 @@ function draw(t){X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.drawImage(bg,0,0,
   X.globalAlpha=out((e-3.6)/2);names(1-back,t);X.globalAlpha=out((e-6.5)/2)*(1-io((t-OUTRO)/2.5));X.textAlign='center';X.fillStyle=INK;X.font=`800 88px ${DISP}`;X.fillText('Paljon onnea!',W/2,692);X.globalAlpha=1}}
 const DR=[...Array(22)].map(()=>({x:rr(0,W),v:rr(.05,.085),o:R(),w:rr(.4,1),c:['#ff5f9f','#ffd02a','#ffffff','#f5384a','#ff9cc8'][Math.floor(R()*5)]}));
 window.info={TOTAL,CLIP,FPS,starts:L.map(s=>[s.t,s.d,(s.i||[s.k||'-']).join('+')])};
-window.ready=(async()=>{await Promise.all([600,700,800].map(w=>document.fonts.load(w+' 50px Playpen','Käö1ě')));const ks=[...new Set(L.flatMap(s=>s.i||[]))].filter(k=>k!='V');await Promise.all(ks.map(async k=>IM[k]=await load(`img/${k}.webp`)));
- for(let i=1;i<=NV;i++)V.push(await load(`vid/${String(i).padStart(4,'0')}.webp`));return ks.length})();
+// Photos load in show order. The show starts after the first ones (soon) and the rest arrive while it plays; ready = everything.
+let begin;window.soon=new Promise(r=>begin=r);
+window.ready=(async()=>{await Promise.all([600,700,800].map(w=>document.fonts.load(w+' 50px Playpen','Käö1ě')));const ks=[...new Set(L.flatMap(s=>s.i||[]))].filter(k=>k!='V');
+ const some=async(q,n)=>{await Promise.all([...Array(n)].map(async()=>{while(q.length)await q.shift()()}))},img=k=>async()=>{IM[k]=await load(`img/${k}.webp`)};
+ await some(ks.slice(0,4).map(img),4);begin();await some(ks.slice(4).map(img),6);
+ const v=[];await some([...Array(NV)].map((_,i)=>async()=>{v[i]=await load(`vid/${String(i+1).padStart(4,'0')}.webp`)}),8);V.push(...v);return ks.length})();
+const here=t=>L.every(s=>!s.i||t<s.t||t>=s.t+s.d+TR||s.i.every(k=>k=='V'?V.length:IM[k])); // is every photo at t loaded?
 window.frame=(t,q=.94)=>{draw(t);return c.toDataURL('image/jpeg',q)};
 // ---- live playback (skipped when render.py drives the page)
-if(!navigator.webdriver)ready.then(()=>{
+ready.catch(e=>{document.body.textContent='Lataus epäonnistui: '+e});
+if(!navigator.webdriver)soon.then(()=>{
  const au=new Audio('vid/clip.m4a');let t=+(new URLSearchParams(location.search).get('t')||0),last=performance.now(),run=true,hide;
  const mu=new Audio('musiikki.mp3');mu.loop=true;mu.volume=0;let has=true;mu.onerror=()=>has=false;
- const loop=now=>{if(run){t+=Math.min(.1,(now-last)/1000);if(t>=TOTAL){t-=TOTAL;roll()}}last=now;draw(t);
-  const on=run&&t>=CLIP&&t<CLIP+NV/FPS;
+ const loop=now=>{const ok=here(t);if(run&&ok){t+=Math.min(.1,(now-last)/1000);if(t>=TOTAL){t-=TOTAL;roll()}}last=now;if(here(t))draw(t); // photo not here yet: hold the picture
+  const on=run&&here(t)&&t>=CLIP&&t<CLIP+NV/FPS;
   if(on&&au.paused){au.currentTime=t-CLIP;au.play().catch(()=>{})}else if(!on&&!au.paused)au.pause();
   if(has){if(run&&mu.paused&&navigator.userActivation?.hasBeenActive!==false)mu.play().catch(()=>{});if(!run&&!mu.paused)mu.pause();const want=t>CLIP-1.5&&t<CLIP+NV/FPS?.12:.8;mu.volume=cl(mu.volume+cl(want-mu.volume,-.012,.012))}
   requestAnimationFrame(loop)};requestAnimationFrame(loop);
